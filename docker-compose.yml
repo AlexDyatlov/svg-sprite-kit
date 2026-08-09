@@ -1,0 +1,15 @@
+services:
+  # docker compose run --rm node18
+  node18:
+    build:
+      context: .
+      args:
+        NODE_VERSION: 18
+    volumes:
+      # The sources are mounted so that edits run without rebuilding the image.
+      - .:/app
+      # node_modules and dist stay inside the container: the host is Windows,
+      # the container is Linux, and host-built dependencies are useless here.
+      - /app/node_modules
+      - /app/dist
+    command: npm test

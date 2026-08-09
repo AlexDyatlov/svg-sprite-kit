@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg"><symbol id="arrow-left" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19 12H5" />
+  <path d="m12 19-7-7 7-7" />
+</symbol><symbol id="arrow-right" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol><symbol id="bell" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+  <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+</symbol><symbol id="close" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="download" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+  <path d="M12 15V3" />
+</symbol><symbol id="gradient-moon" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="gradient-moon-a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5b4fc" />
+      <stop offset="1" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#gradient-moon-a)" d="M21 13.4A9 9 0 0 1 10.6 3 9 9 0 1 0 21 13.4Z" />
+</symbol><symbol id="gradient-sun" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="gradient-sun-a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbbf24" />
+      <stop offset="1" stop-color="#f97316" />
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="12" r="5" fill="url(#gradient-sun-a)" />
+  <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="url(#gradient-sun-a)" stroke-width="2" stroke-linecap="round" />
+</symbol><symbol id="search" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="11" cy="11" r="7" />
+  <path d="m21 21-4.3-4.3" />
+</symbol><symbol id="star" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z" />
+</symbol><symbol id="styled-badge-amber" viewBox="0 0 24 24">
+  <style>.styled-badge-amber-st0{fill:#d97706}</style>
+  <path class="styled-badge-amber-st0" d="M12 2 1 21h22Zm0 6 6.5 11h-13Z" />
+</symbol><symbol id="styled-badge-rose" viewBox="0 0 24 24">
+  <style>.styled-badge-rose-st0{fill:#e11d48}</style>
+  <path class="styled-badge-rose-st0" d="M12 2 3 7v10l9 5 9-5V7Zm0 4.5 4.5 2.5v5L12 16.5 7.5 14V9Z" />
+</symbol><symbol id="styled-badge-sky" viewBox="0 0 24 24">
+  <style>.styled-badge-sky-st0{fill:#0284c7}</style>
+  <circle class="styled-badge-sky-st0" cx="12" cy="12" r="9" />
+  <path fill="#fff" d="M11 7h2v2h-2zm0 4h2v6h-2z" />
+</symbol><symbol id="ui-nav-menu" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 6h16M4 12h16M4 18h16" />
+</symbol><symbol id="ui-nav-user" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="8" r="4" />
+  <path d="M5 21a7 7 0 0 1 14 0" />
+</symbol></svg>

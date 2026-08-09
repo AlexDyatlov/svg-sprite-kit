@@ -1,0 +1,80 @@
+{
+  "name": "svg-sprite-kit",
+  "version": "1.0.0",
+  "description": "Bundles SVG icons from a folder into a single SVG sprite file. Zero dependencies, recursive scanning, id isolation, IconName types. React, Vue, Svelte and Angular — through Vite, webpack, a CLI, or Next.js without a plugin.",
+  "keywords": [
+    "svg",
+    "sprite",
+    "svg-sprite",
+    "svg-sprites",
+    "spritesheet",
+    "icons",
+    "svg-icons",
+    "icon-sprite",
+    "sprite-generator",
+    "vite",
+    "vite-plugin",
+    "webpack",
+    "webpack-plugin",
+    "nextjs",
+    "react",
+    "vue",
+    "svelte",
+    "sveltekit",
+    "angular",
+    "cli",
+    "typescript",
+    "zero-dependencies"
+  ],
+  "homepage": "https://github.com/AlexDyatlov/svg-sprite-kit#readme",
+  "bugs": {
+    "url": "https://github.com/AlexDyatlov/svg-sprite-kit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexDyatlov/svg-sprite-kit.git"
+  },
+  "author": "AlexDyatlov",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "bin": {
+    "svg-sprite-kit": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/generator.d.ts",
+      "default": "./dist/generator.js"
+    },
+    "./generator": {
+      "types": "./dist/generator.d.ts",
+      "default": "./dist/generator.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    },
+    "./webpack": {
+      "types": "./dist/webpack.d.ts",
+      "default": "./dist/webpack.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/svg.test.js test/scan.test.js test/build.test.js test/generator.test.js test/vite.test.js test/webpack.test.js test/cli.test.js",
+    "demo": "npm run build && node scripts/build-demo.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "typescript": "^5.9.3"
+  }
+}

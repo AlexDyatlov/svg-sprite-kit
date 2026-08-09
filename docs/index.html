@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>svg-sprite-kit — live demo</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --panel-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+    --good: #059669;
+    --bad: #e11d48;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #0f172a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --line: #1e293b;
+      --accent: #60a5fa;
+      --good: #34d399;
+      --bad: #fb7185;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  .sprite-host { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 40px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em;
+  }
+  .logo { width: 38px; height: 38px; flex: none; }
+  .tagline { font-size: 19px; color: var(--muted); margin: 0 0 24px; max-width: 640px; }
+
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); color: var(--text); text-decoration: none; font-size: 14px;
+  }
+  .links a:hover { border-color: var(--accent); color: var(--accent); }
+
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    padding: 14px 16px; border-radius: 10px; overflow-x: auto;
+    font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin: 0;
+  }
+
+  section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 24px; max-width: 680px; }
+
+  .search {
+    width: 100%; padding: 12px 16px; font-size: 15px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); color: var(--text); margin-bottom: 20px;
+  }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  .grid {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  }
+
+  .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 18px 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); cursor: pointer; font: inherit; color: inherit;
+    transition: border-color .12s, transform .12s;
+  }
+  .tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .tile svg { width: 28px; height: 28px; color: var(--text); }
+  .tile code {
+    font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--muted); text-align: center; word-break: break-all;
+  }
+  .tile.copied { border-color: var(--good); }
+  .tile.copied code { color: var(--good); }
+  .tile[hidden] { display: none; }
+
+  .empty { color: var(--muted); padding: 24px 0; display: none; }
+  .empty.on { display: block; }
+
+  .cols { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+
+  .card { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+  .card-head { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .card-head b { font-size: 14px; }
+  .card-head .note { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .card-body { padding: 22px 16px; display: flex; align-items: center; justify-content: center; gap: 22px; min-height: 108px; }
+  .card-body svg { width: 44px; height: 44px; }
+
+  .verdict { font-size: 13px; padding: 10px 16px; border-top: 1px solid var(--line); }
+  .verdict.bad { color: var(--bad); }
+  .verdict.good { color: var(--good); }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .swatch {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; padding: 0;
+  }
+  .swatch[aria-pressed="true"] { border-color: var(--text); }
+
+  .pairs { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 720px) { .pairs { grid-template-columns: 1fr; } }
+
+  .pair {
+    margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--panel);
+  }
+  .pair-icons { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .pair-icons svg { width: 40px; height: 40px; }
+  .pair .arrow { color: var(--muted); font-size: 18px; }
+  .pair figcaption {
+    margin-top: 14px; text-align: center; font-size: 13px; color: var(--muted);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  td code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  footer { padding: 40px 0; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- Not `hidden`: display:none stops the browser from resolving gradients referenced
+     through <use>. Zero size with overflow hidden keeps the sprites out of the way. -->
+<div class="sprite-host"><svg xmlns="http://www.w3.org/2000/svg"><symbol id="arrow-left" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19 12H5" />
+  <path d="m12 19-7-7 7-7" />
+</symbol><symbol id="arrow-right" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol><symbol id="bell" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+  <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+</symbol><symbol id="close" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="download" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+  <path d="M12 15V3" />
+</symbol><symbol id="gradient-moon" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="gradient-moon-a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5b4fc" />
+      <stop offset="1" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#gradient-moon-a)" d="M21 13.4A9 9 0 0 1 10.6 3 9 9 0 1 0 21 13.4Z" />
+</symbol><symbol id="gradient-sun" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="gradient-sun-a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbbf24" />
+      <stop offset="1" stop-color="#f97316" />
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="12" r="5" fill="url(#gradient-sun-a)" />
+  <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="url(#gradient-sun-a)" stroke-width="2" stroke-linecap="round" />
+</symbol><symbol id="search" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="11" cy="11" r="7" />
+  <path d="m21 21-4.3-4.3" />
+</symbol><symbol id="star" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z" />
+</symbol><symbol id="styled-badge-amber" viewBox="0 0 24 24">
+  <style>.styled-badge-amber-st0{fill:#d97706}</style>
+  <path class="styled-badge-amber-st0" d="M12 2 1 21h22Zm0 6 6.5 11h-13Z" />
+</symbol><symbol id="styled-badge-rose" viewBox="0 0 24 24">
+  <style>.styled-badge-rose-st0{fill:#e11d48}</style>
+  <path class="styled-badge-rose-st0" d="M12 2 3 7v10l9 5 9-5V7Zm0 4.5 4.5 2.5v5L12 16.5 7.5 14V9Z" />
+</symbol><symbol id="styled-badge-sky" viewBox="0 0 24 24">
+  <style>.styled-badge-sky-st0{fill:#0284c7}</style>
+  <circle class="styled-badge-sky-st0" cx="12" cy="12" r="9" />
+  <path fill="#fff" d="M11 7h2v2h-2zm0 4h2v6h-2z" />
+</symbol><symbol id="ui-nav-menu" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 6h16M4 12h16M4 18h16" />
+</symbol><symbol id="ui-nav-user" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="8" r="4" />
+  <path d="M5 21a7 7 0 0 1 14 0" />
+</symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg"><symbol id="raw-arrow-left" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19 12H5" />
+  <path d="m12 19-7-7 7-7" />
+</symbol><symbol id="raw-arrow-right" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol><symbol id="raw-bell" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+  <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+</symbol><symbol id="raw-close" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="raw-download" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+  <path d="M12 15V3" />
+</symbol><symbol id="raw-gradient-moon" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5b4fc" />
+      <stop offset="1" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M21 13.4A9 9 0 0 1 10.6 3 9 9 0 1 0 21 13.4Z" />
+</symbol><symbol id="raw-gradient-sun" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbbf24" />
+      <stop offset="1" stop-color="#f97316" />
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="12" r="5" fill="url(#a)" />
+  <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="url(#a)" stroke-width="2" stroke-linecap="round" />
+</symbol><symbol id="raw-search" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="11" cy="11" r="7" />
+  <path d="m21 21-4.3-4.3" />
+</symbol><symbol id="raw-star" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z" />
+</symbol><symbol id="raw-styled-badge-amber" viewBox="0 0 24 24">
+  <style>.st0{fill:#d97706}</style>
+  <path class="st0" d="M12 2 1 21h22Zm0 6 6.5 11h-13Z" />
+</symbol><symbol id="raw-styled-badge-rose" viewBox="0 0 24 24">
+  <style>.st0{fill:#e11d48}</style>
+  <path class="st0" d="M12 2 3 7v10l9 5 9-5V7Zm0 4.5 4.5 2.5v5L12 16.5 7.5 14V9Z" />
+</symbol><symbol id="raw-styled-badge-sky" viewBox="0 0 24 24">
+  <style>.st0{fill:#0284c7}</style>
+  <circle class="st0" cx="12" cy="12" r="9" />
+  <path fill="#fff" d="M11 7h2v2h-2zm0 4h2v6h-2z" />
+</symbol><symbol id="raw-ui-nav-menu" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 6h16M4 12h16M4 18h16" />
+</symbol><symbol id="raw-ui-nav-user" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="8" r="4" />
+  <path d="M5 21a7 7 0 0 1 14 0" />
+</symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg"><symbol id="cc-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M19 12H5" />
+  <path d="m12 19-7-7 7-7" />
+</symbol><symbol id="cc-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol><symbol id="cc-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+  <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+</symbol><symbol id="cc-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</symbol><symbol id="cc-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+  <path d="M12 15V3" />
+</symbol><symbol id="cc-gradient-moon" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="cc-gradient-moon-a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a5b4fc" />
+      <stop offset="1" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#cc-gradient-moon-a)" d="M21 13.4A9 9 0 0 1 10.6 3 9 9 0 1 0 21 13.4Z" />
+</symbol><symbol id="cc-gradient-sun" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="cc-gradient-sun-a" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbbf24" />
+      <stop offset="1" stop-color="#f97316" />
+    </linearGradient>
+  </defs>
+  <circle cx="12" cy="12" r="5" fill="url(#cc-gradient-sun-a)" />
+  <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="url(#cc-gradient-sun-a)" stroke-width="2" stroke-linecap="round" />
+</symbol><symbol id="cc-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="11" cy="11" r="7" />
+  <path d="m21 21-4.3-4.3" />
+</symbol><symbol id="cc-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z" />
+</symbol><symbol id="cc-styled-badge-amber" viewBox="0 0 24 24">
+  <style>.cc-styled-badge-amber-st0{fill:currentColor}</style>
+  <path class="cc-styled-badge-amber-st0" d="M12 2 1 21h22Zm0 6 6.5 11h-13Z" />
+</symbol><symbol id="cc-styled-badge-rose" viewBox="0 0 24 24">
+  <style>.cc-styled-badge-rose-st0{fill:currentColor}</style>
+  <path class="cc-styled-badge-rose-st0" d="M12 2 3 7v10l9 5 9-5V7Zm0 4.5 4.5 2.5v5L12 16.5 7.5 14V9Z" />
+</symbol><symbol id="cc-styled-badge-sky" viewBox="0 0 24 24">
+  <style>.cc-styled-badge-sky-st0{fill:currentColor}</style>
+  <circle class="cc-styled-badge-sky-st0" cx="12" cy="12" r="9" />
+  <path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2z" />
+</symbol><symbol id="cc-ui-nav-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 6h16M4 12h16M4 18h16" />
+</symbol><symbol id="cc-ui-nav-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="8" r="4" />
+  <path d="M5 21a7 7 0 0 1 14 0" />
+</symbol></svg></div>
+
+<div class="wrap">
+
+<header>
+  <h1>
+    <img class="logo" src="logo.svg" alt="" />
+    svg-sprite-kit
+  </h1>
+  <p class="tagline">Bundles SVG icons from a folder into a single SVG sprite file. Zero
+  dependencies, recursive scanning, id isolation, IconName types. React, Vue, Svelte and
+  Angular — through Vite, webpack, a CLI, or Next.js without a plugin.</p>
+
+  <p class="tagline">Everything below is built by the package itself, from the icons in
+  <code>demo/icons</code>.</p>
+
+  <div class="links">
+    <a href="https://www.npmjs.com/package/svg-sprite-kit">npm</a>
+    <a href="https://github.com/AlexDyatlov/svg-sprite-kit">GitHub</a>
+    <a href="https://github.com/AlexDyatlov/svg-sprite-kit#readme">Documentation</a>
+  </div>
+
+  <pre>npm install -D svg-sprite-kit</pre>
+</header>
+
+<section>
+  <h2>14 icons in one sprite</h2>
+  <p class="lede">This grid is the sprite: every tile is a <code>&lt;use&gt;</code> pointing at
+  a symbol. Click a tile to copy its <code>#id</code>. The same page, with search included, is
+  generated for you by the <code>demoFilePath</code> option.</p>
+
+  <input class="search" type="search" placeholder="Filter by name — try nav, badge, arrow" aria-label="Filter icons" />
+  <div class="grid"><button class="tile" data-name="arrow-left" type="button"><svg><use href="#arrow-left" /></svg><code>#arrow-left</code></button>
+    <button class="tile" data-name="arrow-right" type="button"><svg><use href="#arrow-right" /></svg><code>#arrow-right</code></button>
+    <button class="tile" data-name="bell" type="button"><svg><use href="#bell" /></svg><code>#bell</code></button>
+    <button class="tile" data-name="close" type="button"><svg><use href="#close" /></svg><code>#close</code></button>
+    <button class="tile" data-name="download" type="button"><svg><use href="#download" /></svg><code>#download</code></button>
+    <button class="tile" data-name="gradient-moon" type="button"><svg><use href="#gradient-moon" /></svg><code>#gradient-moon</code></button>
+    <button class="tile" data-name="gradient-sun" type="button"><svg><use href="#gradient-sun" /></svg><code>#gradient-sun</code></button>
+    <button class="tile" data-name="search" type="button"><svg><use href="#search" /></svg><code>#search</code></button>
+    <button class="tile" data-name="star" type="button"><svg><use href="#star" /></svg><code>#star</code></button>
+    <button class="tile" data-name="styled-badge-amber" type="button"><svg><use href="#styled-badge-amber" /></svg><code>#styled-badge-amber</code></button>
+    <button class="tile" data-name="styled-badge-rose" type="button"><svg><use href="#styled-badge-rose" /></svg><code>#styled-badge-rose</code></button>
+    <button class="tile" data-name="styled-badge-sky" type="button"><svg><use href="#styled-badge-sky" /></svg><code>#styled-badge-sky</code></button>
+    <button class="tile" data-name="ui-nav-menu" type="button"><svg><use href="#ui-nav-menu" /></svg><code>#ui-nav-menu</code></button>
+    <button class="tile" data-name="ui-nav-user" type="button"><svg><use href="#ui-nav-user" /></svg><code>#ui-nav-user</code></button></div>
+  <p class="empty">Nothing matches.</p>
+</section>
+
+<section>
+  <h2>Names come from the file tree</h2>
+  <p class="lede">A symbol's <code>id</code> is the file path, with the
+  <code>symbolId</code> template deciding the shape of it.</p>
+
+  <table>
+    <thead>
+      <tr><th>File</th><th>Default <code>[dir]-[name]</code></th><th>Reference</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>arrow-left.svg</code></td><td><code>arrow-left</code></td><td><code>&lt;use href="/sprite.svg#arrow-left"&gt;</code></td></tr>
+      <tr><td><code>ui/nav/menu.svg</code></td><td><code>ui-nav-menu</code></td><td><code>&lt;use href="/sprite.svg#ui-nav-menu"&gt;</code></td></tr>
+      <tr><td><code>gradient/sun.svg</code></td><td><code>gradient-sun</code></td><td><code>&lt;use href="/sprite.svg#gradient-sun"&gt;</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><code>isolateIds</code> — gradients stop stealing each other</h2>
+  <p class="lede">Both icons were exported with <code>id="a"</code> for their gradient, which is
+  what drawing tools produce. In one document the browser resolves both references to whichever
+  <code>id</code> it met first.</p>
+
+  <div class="cols">
+    <div class="card">
+      <div class="card-head"><b>isolateIds: false</b><span class="note">ids left as they were</span></div>
+      <div class="card-body">
+        <svg><use href="#raw-gradient-sun" /></svg>
+        <svg><use href="#raw-gradient-moon" /></svg>
+      </div>
+      <div class="verdict bad">The sun is painted with the moon's gradient — whichever
+        <code>id="a"</code> came first in the document wins.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><b>isolateIds: true</b><span class="note">the default</span></div>
+      <div class="card-body">
+        <svg><use href="#gradient-sun" /></svg>
+        <svg><use href="#gradient-moon" /></svg>
+      </div>
+      <div class="verdict good">Each icon keeps its own gradient.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><code>isolateClasses</code> — one <code>.st0</code> no longer wins</h2>
+  <p class="lede">CSS inside a <code>&lt;symbol&gt;</code> is not scoped to that symbol. Illustrator
+  names every icon's class <code>.st0</code>, so in a shared document the last rule in the file
+  repaints all of them.</p>
+
+  <div class="cols">
+    <div class="card">
+      <div class="card-head"><b>isolateClasses: false</b><span class="note">three icons, three different colors in the source</span></div>
+      <div class="card-body">
+        <svg><use href="#raw-styled-badge-rose" /></svg>
+        <svg><use href="#raw-styled-badge-sky" /></svg>
+        <svg><use href="#raw-styled-badge-amber" /></svg>
+      </div>
+      <div class="verdict bad">All three collapse into the color of the last rule.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><b>isolateClasses: true</b><span class="note">the default</span></div>
+      <div class="card-body">
+        <svg><use href="#styled-badge-rose" /></svg>
+        <svg><use href="#styled-badge-sky" /></svg>
+        <svg><use href="#styled-badge-amber" /></svg>
+      </div>
+      <div class="verdict good">Every icon keeps the color it was drawn with.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><code>currentColor</code> — icons follow the text</h2>
+  <p class="lede">The icons on the left keep the colors baked into the files. On the right the same
+  icons were built with <code>currentColor: true</code>, so CSS on the parent drives them. Pick
+  a color:</p>
+
+  <div class="swatches">
+    <button class="swatch" style="background:#2563eb" data-color="#2563eb" aria-pressed="true" aria-label="Blue"></button>
+    <button class="swatch" style="background:#e11d48" data-color="#e11d48" aria-pressed="false" aria-label="Rose"></button>
+    <button class="swatch" style="background:#059669" data-color="#059669" aria-pressed="false" aria-label="Green"></button>
+    <button class="swatch" style="background:#d97706" data-color="#d97706" aria-pressed="false" aria-label="Amber"></button>
+    <button class="swatch" style="background:#7c3aed" data-color="#7c3aed" aria-pressed="false" aria-label="Violet"></button>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <div class="card-head"><b>currentColor: false</b><span class="note">the default</span></div>
+      <div class="card-body tint-target">
+        <svg><use href="#bell" /></svg>
+        <svg><use href="#download" /></svg>
+        <svg><use href="#star" /></svg>
+      </div>
+      <div class="verdict">Colors stay as exported, whatever the CSS says.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><b>currentColor: true</b><span class="note">built with the option on</span></div>
+      <div class="card-body tint-target">
+        <svg><use href="#cc-bell" /></svg>
+        <svg><use href="#cc-download" /></svg>
+        <svg><use href="#cc-star" /></svg>
+      </div>
+      <div class="verdict good">One CSS property repaints the whole set.</div>
+    </div>
+  </div>
+
+  <p class="lede" style="margin-top:22px">And this is why the option is off by default. A two-tone
+  icon loses the second tone — here the white glyph is repainted along with the disc behind it.
+  Gradients, on the other hand, survive: <code>url(...)</code> references and
+  <code>stop-color</code> are left alone, which is why the sun looks the same either way.</p>
+
+  <div class="pairs tint-target">
+    <figure class="pair">
+      <div class="pair-icons">
+        <svg><use href="#styled-badge-sky" /></svg>
+        <span class="arrow">→</span>
+        <svg><use href="#cc-styled-badge-sky" /></svg>
+      </div>
+      <figcaption>Two-tone icon — the white glyph sinks into the disc behind it.</figcaption>
+    </figure>
+    <figure class="pair">
+      <div class="pair-icons">
+        <svg><use href="#gradient-sun" /></svg>
+        <span class="arrow">→</span>
+        <svg><use href="#cc-gradient-sun" /></svg>
+      </div>
+      <figcaption>Gradient — untouched, because <code>url(...)</code> is left alone.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>How this page was built</h2>
+  <p class="lede">Three sprites, one command each, all from the same folder of icons — no manual
+  editing involved.</p>
+
+  <pre>svg-sprite-kit ./demo/icons -o ./docs/sprite.svg
+svg-sprite-kit ./demo/icons -o ./docs/sprite-raw.svg --no-isolate-ids --no-isolate-classes
+svg-sprite-kit ./demo/icons -o ./docs/sprite-current.svg --current-color</pre>
+</section>
+
+<footer>
+  Built with svg-sprite-kit 1.0.0 ·
+  <a href="https://github.com/AlexDyatlov/svg-sprite-kit">source on GitHub</a>
+</footer>
+
+</div>
+
+<script>
+  const search = document.querySelector('.search');
+  const tiles = [...document.querySelectorAll('.tile')];
+  const empty = document.querySelector('.empty');
+
+
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+
+    for (const tile of tiles) {
+      const match = tile.dataset.name.includes(query);
+      tile.hidden = !match;
+      if (match) shown += 1;
+    }
+
+    empty.classList.toggle('on', shown === 0);
+  });
+
+  for (const tile of tiles) {
+    tile.addEventListener('click', () => {
+      // Absent when the page is opened from disk: the clipboard needs a secure context.
+      navigator.clipboard?.writeText('#' + tile.dataset.name);
+
+      tile.classList.add('copied');
+      setTimeout(() => tile.classList.remove('copied'), 900);
+    });
+  }
+
+  const swatches = [...document.querySelectorAll('.swatch')];
+  const targets = [...document.querySelectorAll('.tint-target')];
+
+  function applyColor(color) {
+    for (const target of targets) target.style.color = color;
+  }
+
+  for (const swatch of swatches) {
+    swatch.addEventListener('click', () => {
+      for (const other of swatches) other.setAttribute('aria-pressed', String(other === swatch));
+      applyColor(swatch.dataset.color);
+    });
+  }
+
+  applyColor('#2563eb');
+</script>
+
+</body>
+</html>
